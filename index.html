@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&icon_names=add,close,delete,local_mall,remove,search&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&icon_names=add,close,delete,edit_note,local_mall,remove,search&display=block" rel="stylesheet">
 
 <script>
 /* =====================================================================
@@ -336,6 +336,16 @@ footer{margin-top:56px;padding:36px 22px 20px;border-top:1px solid var(--line)}
 .l-det{display:block;color:var(--mute);font-size:14px}
 .l-sum{display:block;font:700 18px/1.2 var(--cond);margin-top:4px}
 .l-sum .l-det{display:inline;font:500 13px Figtree,sans-serif}
+.l-note{display:block;margin-top:6px;padding-left:10px;border-left:2px solid var(--y);font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.l-ins{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 -8px -4px;padding:0 4px;background:none;border:0;color:var(--y);font-weight:600;font-size:14.5px}
+.l-ins .ms{font-size:20px}
+.l-edit{display:grid;gap:8px;margin-top:10px}
+.l-edit textarea{width:100%;background:var(--bg);border:1.5px solid var(--y);border-radius:12px;padding:10px 12px;font-size:16px;resize:vertical}
+.l-edit textarea::placeholder{color:#8f897f}
+.l-edit textarea:focus{outline:none}
+.l-ok{justify-self:start;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--y);color:var(--y-ink);font:800 16px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase}
+.line{align-items:start}
+.line > .step{margin-top:2px}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px}
 .total span{font:700 16px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .total b{font:800 32px/1 var(--cond);color:var(--y)}
@@ -483,16 +493,20 @@ try {
   if (Array.isArray(s.cart)) cart = s.cart;
   if (s.who) who = { ...who, ...s.who };
 } catch (e) {}
+const NOTA_MAX = 120;
+const cleanNota = s => (typeof s === "string" ? s : "").replace(/\s+/g, " ").trim().slice(0, NOTA_MAX);
 cart = cart.filter(l => l && BY[l.id] && !BY[l.id].agotado && l.qty > 0 && l.sel && Array.isArray(l.ex));
+cart.forEach(l => { l.nota = cleanNota(l.nota); });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cart, who })); } catch (e) {} };
-const lineKey = (id, sel, ex) => id + "|" + Object.entries(sel).map(([k, v]) => k + "=" + v).join(";") + "|" + [...ex].sort().join(",");
+const lineKey = (id, sel, ex, nota = "") => id + "|" + Object.entries(sel).map(([k, v]) => k + "=" + v).join(";") + "|" + [...ex].sort().join(",") + "|" + nota.toLowerCase();
 const lineTotal = l => unit(BY[l.id], l.sel, l.ex) * l.qty;
 const totals = () => cart.reduce((a, l) => ({ n: a.n + l.qty, t: a.t + lineTotal(l) }), { n: 0, t: 0 });
 const countOf = id => cart.filter(l => l.id === id).reduce((a, l) => a + l.qty, 0);
-function add(it, sel = {}, ex = [], qty = 1) {
-  const k = lineKey(it.id, sel, ex);
+function add(it, sel = {}, ex = [], qty = 1, nota = "") {
+  nota = cleanNota(nota);
+  const k = lineKey(it.id, sel, ex, nota);
   const f = cart.find(l => l.k === k);
-  if (f) f.qty += qty; else cart.push({ k, id: it.id, sel, ex: [...ex], qty });
+  if (f) f.qty += qty; else cart.push({ k, id: it.id, sel, ex: [...ex], qty, nota });
   save(); refresh(true);
 }
 
@@ -610,6 +624,11 @@ document.addEventListener("keydown", e => {
 
 /* ---------- hoja de producto ---------- */
 let cur = null;
+/* Ejemplo que se muestra en el campo de instrucciones: comida o bebida. */
+const SALADO = /combo|crepas saladas|ensalada/i, DULCE = /crepas dulces|postre|galleta|pan/i;
+const notaEjemplo = it => SALADO.test(it.cat.categoria) ? "Ej. sin queso, sin tomate, bien caliente"
+  : DULCE.test(it.cat.categoria) ? "Ej. partido a la mitad, para compartir"
+  : "Ej. leche deslactosada, poca azúcar, sin hielo";
 function openItem(it) {
   if (it.agotado) { toast(`${fullName(it)} está agotado por ahora`); return; }
   if (!hasOptions(it)) { add(it); toast(`Agregado: ${fullName(it)}`); return; }
@@ -620,7 +639,8 @@ function openItem(it) {
     ${g.map(gr => `<fieldset class="grp"><legend class="grp-t">${esc(gr.n)}</legend><div class="seg">${gr.v.map(([lab, pr]) =>
       `<button type="button" class="opt" data-g="${esc(gr.n)}" data-v="${esc(lab)}" aria-pressed="${cur.sel[gr.n] === lab}"><span>${esc(lab)}</span>${pr != null ? `<small>${L(pr)}</small>` : ""}</button>`).join("")}</div></fieldset>`).join("")}
     ${extrasOf(it).length ? `<fieldset class="grp"><legend class="grp-t">Extras <span>(opcionales)</span></legend><div class="seg">${extrasOf(it).map(x =>
-      `<button type="button" class="opt" data-x="${esc(x.nombre)}" aria-pressed="false"><span>${esc(x.nombre)}</span><small>+ ${L(x.precio)}</small></button>`).join("")}</div></fieldset>` : ""}`;
+      `<button type="button" class="opt" data-x="${esc(x.nombre)}" aria-pressed="false"><span>${esc(x.nombre)}</span><small>+ ${L(x.precio)}</small></button>`).join("")}</div></fieldset>` : ""}
+    <div class="fld"><label for="itNote">Instrucciones <span class="opt-l">(opcional)</span></label><textarea id="itNote" rows="2" maxlength="${NOTA_MAX}" placeholder="${esc(notaEjemplo(it))}"></textarea></div>`;
   $("#itFoot").innerHTML = `<div class="step"><button type="button" data-q="-1" aria-label="Quitar uno"><span class="ms" aria-hidden="true">remove</span></button><b id="itQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="Agregar uno"><span class="ms" aria-hidden="true">add</span></button></div>
     <button type="button" class="cta" id="itAdd" data-autofocus>Agregar · <span id="itPrice"></span></button>`;
   updateItemFoot();
@@ -644,7 +664,7 @@ $("#itemSheet").addEventListener("click", e => {
     cur.qty = Math.min(20, Math.max(1, cur.qty + Number(b.dataset.q)));
   } else if (b.id === "itAdd") {
     const { it, sel, ex, qty } = cur;
-    add(it, { ...sel }, [...ex], qty);
+    add(it, { ...sel }, [...ex], qty, $("#itNote").value);
     closeSheet();
     toast(`Agregado: ${qty > 1 ? qty + " x " : ""}${fullName(it)}`);
     cur = null; return;
@@ -656,11 +676,22 @@ $("#itemSheet").addEventListener("click", e => {
 const TIPOS = ["Comer aquí", "Para llevar"];
 if (!TIPOS.includes(who.tipo)) who.tipo = TIPOS[0];
 const details = l => [...Object.values(l.sel), ...l.ex.map(x => "+ " + x)].join(", ");
+let editing = -1; /* línea cuyas instrucciones se están escribiendo */
+function noteHTML(l, i, it) {
+  if (editing === i) return `<div class="l-edit"><label for="ln${i}" class="sr">Instrucciones para ${esc(fullName(it))}</label><textarea id="ln${i}" data-ln="${i}" rows="2" maxlength="${NOTA_MAX}" placeholder="${esc(notaEjemplo(it))}">${esc(l.nota)}</textarea><button type="button" class="l-ok" data-nd="${i}">Listo</button></div>`;
+  return `${l.nota ? `<span class="l-note">${esc(l.nota)}</span>` : ""}<button type="button" class="l-ins" data-n="${i}"><span class="ms" aria-hidden="true">edit_note</span>${l.nota ? "Cambiar instrucciones" : "Agregar instrucciones"}<span class="sr"> para ${esc(fullName(it))}</span></button>`;
+}
+function finishEdit() {
+  if (editing < 0) return;
+  const l = cart[editing];
+  if (l) { l.nota = cleanNota(l.nota); l.k = lineKey(l.id, l.sel, l.ex, l.nota); save(); }
+  editing = -1;
+}
 function drawLines() {
   const { t } = totals();
   return cart.map((l, i) => {
     const it = BY[l.id], d = details(l);
-    return `<div class="line"><div><span class="nm">${esc(fullName(it))}</span>${d ? `<span class="l-det">${esc(d)}</span>` : ""}<span class="l-sum">${L(lineTotal(l))}${l.qty > 1 ? ` <span class="l-det">(${L(unit(it, l.sel, l.ex))} c/u)</span>` : ""}</span></div>
+    return `<div class="line"><div><span class="nm">${esc(fullName(it))}</span>${d ? `<span class="l-det">${esc(d)}</span>` : ""}<span class="l-sum">${L(lineTotal(l))}${l.qty > 1 ? ` <span class="l-det">(${L(unit(it, l.sel, l.ex))} c/u)</span>` : ""}</span>${noteHTML(l, i, it)}</div>
       <div class="step"><button type="button" data-l="${i}" data-d="-1" aria-label="${l.qty === 1 ? "Quitar" : "Uno menos de"} ${esc(fullName(it))}"><span class="ms" aria-hidden="true">${l.qty === 1 ? "delete" : "remove"}</span></button><b>${l.qty}</b><button type="button" data-l="${i}" data-d="1" aria-label="Uno más de ${esc(fullName(it))}"><span class="ms" aria-hidden="true">add</span></button></div></div>`;
   }).join("") + `<div class="total"><span>Total</span><b>${L(t)}</b></div>`;
 }
@@ -673,7 +704,7 @@ function drawCart() {
   $("#ctBody").innerHTML = `<div id="ctLines">${drawLines()}</div>
     <div class="fld"><label for="nm">Tu nombre</label><input id="nm" autocomplete="given-name" placeholder="Para llamarte cuando esté listo" value="${esc(who.nombre)}" aria-describedby="nmErr"><p class="err" id="nmErr"></p></div>
     <div class="fld" role="group" aria-labelledby="tpL"><span class="lbl" id="tpL">Tipo de pedido</span><div class="seg3">${TIPOS.map(o => `<button type="button" class="opt" data-t="${o}" aria-pressed="${who.tipo === o}">${o}</button>`).join("")}</div></div>
-    <div class="fld"><label for="nt">Nota para el barista <span class="opt-l">(opcional)</span></label><textarea id="nt" rows="2" placeholder="Ej. sin azúcar, leche deslactosada, mesa 4">${esc(who.nota)}</textarea></div>
+    <div class="fld"><label for="nt">Nota general <span class="opt-l">(opcional)</span></label><textarea id="nt" rows="2" placeholder="Ej. mesa 4, traer todo junto">${esc(who.nota)}</textarea></div>
     <p class="wa-note">Se abre WhatsApp con tu pedido escrito, listo para enviar al ${esc(NEGOCIO.whatsappVisible)}.</p>
     <button type="button" class="clear" id="clearCart"><span class="ms" aria-hidden="true">delete</span>Vaciar pedido</button>`;
   $("#ctFoot").innerHTML = `<a class="cta" id="send" href="#" target="_blank" rel="noopener">Pedir por WhatsApp · <span id="ctTotal">${L(totals().t)}</span></a>`;
@@ -683,7 +714,8 @@ function waText() {
   const lines = cart.map(l => {
     const it = BY[l.id];
     const det = [...Object.values(l.sel), ...l.ex.map(x => "extra " + x.toLowerCase())];
-    return `• ${l.qty} x ${fullName(it)}${det.length ? " (" + det.join(", ") + ")" : ""}: ${L(lineTotal(l))}`;
+    const nota = cleanNota(l.nota);
+    return `• ${l.qty} x ${fullName(it)}${det.length ? " (" + det.join(", ") + ")" : ""}: ${L(lineTotal(l))}${nota ? `\n   Instrucciones: ${nota}` : ""}`;
   });
   return [
     "Hola D'Franz, quiero hacer este pedido:", "",
@@ -699,7 +731,17 @@ window.__dfranz = { waText, waURL }; /* solo para pruebas */
 
 $("#cartSheet").addEventListener("click", e => {
   const b = e.target.closest("button, a"); if (!b) return;
+  if (b.dataset.n || b.dataset.nd) {
+    const open = b.dataset.n ? +b.dataset.n : -1;
+    finishEdit();
+    editing = open;
+    $("#ctLines").innerHTML = drawLines();
+    const f = open >= 0 ? $(`#ln${open}`) : $(`#ctLines [data-n="${b.dataset.nd}"]`);
+    if (f) { f.focus(); if (f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); }
+    return;
+  }
   if (b.dataset.l) {
+    finishEdit();
     const i = +b.dataset.l, d = +b.dataset.d, l = cart[i];
     l.qty += d;
     const removed = l.qty < 1;
@@ -735,9 +777,10 @@ $("#cartSheet").addEventListener("input", e => {
     if (who.nombre.trim()) { e.target.removeAttribute("aria-invalid"); $("#nmErr").textContent = ""; }
   }
   if (e.target.id === "nt") who.nota = e.target.value;
+  if (e.target.dataset.ln && cart[+e.target.dataset.ln]) cart[+e.target.dataset.ln].nota = e.target.value.slice(0, NOTA_MAX);
   save();
 });
-$("#openCart").addEventListener("click", () => { drawCart(); openSheet($("#cartSheet")); });
+$("#openCart").addEventListener("click", () => { finishEdit(); drawCart(); openSheet($("#cartSheet")); });
 
 /* ---------- clics en productos y categorías ---------- */
 let lockSpy = 0;
