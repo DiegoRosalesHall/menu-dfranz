@@ -157,6 +157,7 @@ const MENU = [
 const NEGOCIO = {
   whatsapp: "50499421420",
   whatsappVisible: "+504 9942-1420",
+  mesas: 18, /* número de mesas: la mesa pedida va del 1 a este número */
   direccion: "Paseo Verde, Mall Premier, Tegucigalpa",
   instagram: "https://instagram.com/dfranzhn",
   facebook: "https://facebook.com/dfranzhn",
@@ -677,6 +678,8 @@ if (!TIPOS.includes(who.tipo)) who.tipo = TIPOS[0];
 /* La mesa no se guarda entre visitas: la próxima vez puede ser otra mesa. */
 let mesa = "";
 const pideMesa = () => who.tipo === "Comer aquí";
+const mesaOK = () => /^\d{1,2}$/.test(mesa.trim()) && +mesa.trim() >= 1 && +mesa.trim() <= NEGOCIO.mesas;
+const mesaMsg = () => mesa.trim() ? `Las mesas van del 1 al ${NEGOCIO.mesas}.` : "Escribe el número de tu mesa para llevarte el pedido.";
 const details = l => [...Object.values(l.sel), ...l.ex.map(x => "+ " + x)].join(", ");
 let editing = -1; /* línea cuyas instrucciones se están escribiendo */
 function noteHTML(l, i, it) {
@@ -706,7 +709,7 @@ function drawCart() {
   $("#ctBody").innerHTML = `<div id="ctLines">${drawLines()}</div>
     <div class="fld"><label for="nm">Tu nombre</label><input id="nm" autocomplete="given-name" aria-required="true" placeholder="Para llamarte cuando esté listo" value="${esc(who.nombre)}" aria-describedby="nmErr"><p class="err" id="nmErr"></p></div>
     <div class="fld" role="group" aria-labelledby="tpL"><span class="lbl" id="tpL">Tipo de pedido</span><div class="seg3">${TIPOS.map(o => `<button type="button" class="opt" data-t="${o}" aria-pressed="${who.tipo === o}">${o}</button>`).join("")}</div></div>
-    <div class="fld" id="mesaF"${pideMesa() ? "" : " hidden"}><label for="ms">Número de mesa</label><input id="ms" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="Ej. 7" value="${esc(mesa)}" aria-describedby="msErr" aria-required="true"><p class="err" id="msErr"></p></div>
+    <div class="fld" id="mesaF"${pideMesa() ? "" : " hidden"}><label for="ms">Número de mesa</label><input id="ms" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="2" placeholder="Del 1 al ${NEGOCIO.mesas}" value="${esc(mesa)}" aria-describedby="msErr" aria-required="true"><p class="err" id="msErr"></p></div>
     <div class="fld"><label for="nt">Nota general <span class="opt-l">(opcional)</span></label><textarea id="nt" rows="2" placeholder="Ej. traer todo junto">${esc(who.nota)}</textarea></div>
     <p class="wa-note">Se abre WhatsApp con tu pedido escrito, listo para enviar al ${esc(NEGOCIO.whatsappVisible)}.</p>
     <button type="button" class="clear" id="clearCart"><span class="ms" aria-hidden="true">delete</span>Vaciar pedido</button>`;
@@ -726,7 +729,7 @@ function waText() {
     `*Total: ${L(t)}*`,
     `Nombre: ${who.nombre.trim()}`,
     `Tipo de pedido: ${who.tipo}`,
-    ...(pideMesa() ? [`*Mesa: ${mesa.trim()}*`] : []),
+    ...(pideMesa() ? [`*Mesa: ${+mesa.trim()}*`] : []),
     ...(who.nota.trim() ? [`Nota: ${who.nota.trim()}`] : []),
   ].join("\n");
 }
@@ -767,7 +770,7 @@ $("#cartSheet").addEventListener("click", e => {
   } else if (b.id === "send") {
     const faltan = [];
     if (!who.nombre.trim()) faltan.push(["#nm", "#nmErr", "Escribe tu nombre para que te llamen cuando esté listo."]);
-    if (pideMesa() && !mesa.trim()) faltan.push(["#ms", "#msErr", "Escribe el número de tu mesa para llevarte el pedido."]);
+    if (pideMesa() && !mesaOK()) faltan.push(["#ms", "#msErr", mesaMsg()]);
     if (faltan.length) {
       e.preventDefault();
       faltan.forEach(([f, er, msg]) => { $(f).setAttribute("aria-invalid", "true"); $(er).textContent = msg; });
@@ -783,8 +786,11 @@ $("#cartSheet").addEventListener("input", e => {
     if (who.nombre.trim()) { e.target.removeAttribute("aria-invalid"); $("#nmErr").textContent = ""; }
   }
   if (e.target.id === "ms") {
-    mesa = e.target.value;
-    if (mesa.trim()) { e.target.removeAttribute("aria-invalid"); $("#msErr").textContent = ""; }
+    const limpio = e.target.value.replace(/\D/g, "").slice(0, 2);
+    if (limpio !== e.target.value) e.target.value = limpio;
+    mesa = limpio;
+    if (mesaOK()) { e.target.removeAttribute("aria-invalid"); $("#msErr").textContent = ""; }
+    else if (mesa) { e.target.setAttribute("aria-invalid", "true"); $("#msErr").textContent = mesaMsg(); }
   }
   if (e.target.id === "nt") who.nota = e.target.value;
   if (e.target.dataset.ln && cart[+e.target.dataset.ln]) cart[+e.target.dataset.ln].nota = e.target.value.slice(0, NOTA_MAX);
