@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>D'Franz Café · Menú</title>
+<title>D'Franz Café, Menú</title>
 <meta name="description" content="Menú digital de D'Franz Café & +, Paseo Verde, Mall Premier, Tegucigalpa. Elige desde tu mesa y pide por WhatsApp.">
 <meta name="theme-color" content="#f6c324">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -327,7 +327,7 @@ footer{margin-top:56px;padding:36px 22px 20px;border-top:1px solid var(--line)}
 .step button{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;border-radius:999px}
 .step button:active{background:rgba(255,255,255,.06)}
 .step b{min-width:22px;text-align:center;font:800 20px/1 var(--cond)}
-.cta{flex:1;min-height:54px;border-radius:999px;background:var(--y);color:var(--y-ink);border:0;font:800 19px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 18px;transition:transform .15s}
+.cta{flex:1;min-height:54px;border-radius:999px;background:var(--y);color:var(--y-ink);border:0;font:800 19px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:14px;text-decoration:none;padding:0 18px;transition:transform .15s}
 .cta:active{transform:scale(.98)}
 
 /* Carrito */
@@ -377,13 +377,13 @@ footer{margin-top:56px;padding:36px 22px 20px;border-top:1px solid var(--line)}
 <div id="app">
   <header class="wrap">
     <div class="hero">
-      <p class="loc">Paseo Verde · Mall Premier</p>
+      <p class="loc">Paseo Verde, Mall Premier</p>
       <h1 class="brand">D'Franz</h1>
       <p class="and">CAFÉ &amp; +</p>
       <p class="lead">Elige desde tu mesa y envía tu pedido por WhatsApp.</p>
       <img class="hero-cup" src="img/cafe.webp" alt="" width="560" height="560" fetchpriority="high">
     </div>
-    <p class="proto">Prototipo de menú digital · Proyecto Final Integrador UNITEC · precios de referencia. Fotos ilustrativas.</p>
+    <p class="proto">Las imágenes están pendientes de ser reemplazadas por fotos reales de D'Franz.</p>
   </header>
 
   <div class="wrap" id="promo"></div>
@@ -416,7 +416,6 @@ footer{margin-top:56px;padding:36px 22px 20px;border-top:1px solid var(--line)}
     <p class="f-brand">D'Franz</p>
     <p class="f-addr" id="addr"></p>
     <div class="links" id="links"></div>
-    <p class="f-note">Prototipo de menú digital · Proyecto Final Integrador UNITEC · precios de referencia. Las fotos son ilustrativas y no corresponden a productos de D'Franz.</p>
   </footer>
 </div>
 
@@ -642,7 +641,7 @@ function openItem(it) {
       `<button type="button" class="opt" data-x="${esc(x.nombre)}" aria-pressed="false"><span>${esc(x.nombre)}</span><small>+ ${L(x.precio)}</small></button>`).join("")}</div></fieldset>` : ""}
     <div class="fld"><label for="itNote">Instrucciones <span class="opt-l">(opcional)</span></label><textarea id="itNote" rows="2" maxlength="${NOTA_MAX}" placeholder="${esc(notaEjemplo(it))}"></textarea></div>`;
   $("#itFoot").innerHTML = `<div class="step"><button type="button" data-q="-1" aria-label="Quitar uno"><span class="ms" aria-hidden="true">remove</span></button><b id="itQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="Agregar uno"><span class="ms" aria-hidden="true">add</span></button></div>
-    <button type="button" class="cta" id="itAdd" data-autofocus>Agregar · <span id="itPrice"></span></button>`;
+    <button type="button" class="cta" id="itAdd" data-autofocus>Agregar <span id="itPrice"></span></button>`;
   updateItemFoot();
   openSheet($("#itemSheet"));
 }
@@ -707,7 +706,7 @@ function drawCart() {
     <div class="fld"><label for="nt">Nota general <span class="opt-l">(opcional)</span></label><textarea id="nt" rows="2" placeholder="Ej. mesa 4, traer todo junto">${esc(who.nota)}</textarea></div>
     <p class="wa-note">Se abre WhatsApp con tu pedido escrito, listo para enviar al ${esc(NEGOCIO.whatsappVisible)}.</p>
     <button type="button" class="clear" id="clearCart"><span class="ms" aria-hidden="true">delete</span>Vaciar pedido</button>`;
-  $("#ctFoot").innerHTML = `<a class="cta" id="send" href="#" target="_blank" rel="noopener">Pedir por WhatsApp · <span id="ctTotal">${L(totals().t)}</span></a>`;
+  $("#ctFoot").innerHTML = `<a class="cta" id="send" href="#" target="_blank" rel="noopener">Pedir por WhatsApp <span id="ctTotal">${L(totals().t)}</span></a>`;
 }
 function waText() {
   const { t } = totals();
