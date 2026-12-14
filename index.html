@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D'Franz Café · Menú</title>
+<meta name="description" content="Menú digital de D'Franz Café & +, Paseo Verde, Mall Premier, Tegucigalpa. Elige desde tu mesa y pide por WhatsApp.">
+<meta name="theme-color" content="#f6c324">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Figtree:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&icon_names=add,close,delete,local_mall,remove,search&display=block" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   DATOS DEL MENÚ  ·  Esta es la única parte que hay que editar.
+   ---------------------------------------------------------------------
+   Cada producto se escribe así:
+     { nombre: "Americano", precio: [45, 65] }   dos precios = pequeño / grande
+     { nombre: "Espresso",  precio: 42 }         un solo precio
+
+   Marcas opcionales (agrégalas dentro de las llaves):
+     agotado: true        se ve tachado y no se puede pedir
+     temporada: true      muestra la etiqueta "De temporada"
+     casa: true           aparece arriba en "Las de la casa"
+     descripcion: "..."   texto pequeño debajo del nombre
+
+   Para mostrar una promoción arriba, llena PROMO. Para quitarla: const PROMO = null;
+   ===================================================================== */
+
+const PROMO = null;
+/* Ejemplo:
+const PROMO = {
+  titulo: "Capuchino grande al precio del pequeño",
+  texto: "De lunes a viernes, de 2 a 4 pm.",
+  producto: "Capuchino"          // opcional: nombre exacto, agrega un botón para pedirlo
+};
+*/
+
+const MENU = [
+  { categoria: "Combos",
+    productos: [
+      { nombre: "Pan con frijoles y café negro", precio: 50 },
+      { nombre: "Croissant con huevo y café negro", precio: 75 },
+      { nombre: "Sándwich y Coca-Cola", precio: 50 },
+    ]},
+
+  { categoria: "Bebidas calientes",
+    productos: [
+      { nombre: "Espresso", precio: 42 },
+      { nombre: "Americano", precio: [45, 65] },
+      { nombre: "Capuchino", precio: [55, 75] },
+      { nombre: "Latte", precio: [50, 68] },
+      { nombre: "Macchiato", precio: 35 },
+      { nombre: "Chocolate con malvaviscos", precio: [54, 75] },
+      { nombre: "Mocca", precio: [55, 75] },
+      { nombre: "Café Franz", precio: [58, 80], casa: true },
+      { nombre: "Chai", precio: [45, 55] },
+      { nombre: "Dirtychai", precio: [50, 60] },
+      { nombre: "Affogato", precio: 45 },
+    ]},
+
+  { categoria: "Café a las rocas",
+    productos: [
+      { nombre: "Ice Coffee", precio: 59 },
+      { nombre: "Ice Latte", precio: 69 },
+      { nombre: "Ice Chai", precio: 75 },
+      { nombre: "Ice D'Franz", precio: 80, casa: true },
+      { nombre: "Ice Mocca", precio: 75 },
+      { nombre: "Ice Dirtychai", precio: 80 },
+    ]},
+
+  { categoria: "Frappé",
+    productos: [
+      { nombre: "Granita de café", precio: 60 },
+      { nombre: "Mocca Brownie", precio: 90 },
+      { nombre: "Oreo Café", precio: 85 },
+      { nombre: "Frappé D'Franz", precio: 105, casa: true },
+      { nombre: "Frappé Dirtychai", precio: 85 },
+    ]},
+
+  { categoria: "Bubble tea", prefijo: "Bubble tea",
+    productos: [
+      { nombre: "Té negro", precio: 70 },
+      { nombre: "Matcha", precio: 85 },
+      { nombre: "Taro", precio: 85 },
+      { nombre: "D'Franz", precio: 85, casa: true },
+      { nombre: "Dirtychai", precio: 85 },
+      { nombre: "Melón verde", precio: 75 },
+    ]},
+
+  { categoria: "Smoothies", prefijo: "Smoothie", nota: "Con leche o con agua.",
+    opciones: [ { nombre: "Base", valores: ["Con leche", "Con agua"] } ],
+    productos: [
+      { nombre: "Fresa", precio: 90 },
+      { nombre: "Arándanos", precio: 85 },
+      { nombre: "Mango", precio: 80, temporada: true },
+      { nombre: "Sandía", precio: 75 },
+      { nombre: "Piña", precio: 65 },
+      { nombre: "Mixto", precio: 95 },
+    ]},
+
+  { categoria: "Crepas dulces", nota: "Rellenas de Nutella, dulce de leche o crema de maní.",
+    opciones: [ { nombre: "Relleno", valores: ["Nutella", "Dulce de leche", "Crema de maní"] } ],
+    extras: [
+      { nombre: "Fresa", precio: 20 },
+      { nombre: "Banana", precio: 10 },
+      { nombre: "Helado", precio: 15 },
+      { nombre: "Marshmallow", precio: 10 },
+    ],
+    productos: [
+      { nombre: "Crepa de banana", precio: 99 },
+      { nombre: "Crepa de fresa", precio: 109 },
+      { nombre: "Crepa de blueberry", precio: 120 },
+      { nombre: "Crepa de melocotón", precio: 120 },
+    ]},
+
+  { categoria: "Crepas saladas",
+    productos: [
+      { nombre: "Crepa de pollo", precio: 130 },
+      { nombre: "Crepa de jamón", precio: 125 },
+      { nombre: "Crepa vegetariana", precio: 120 },
+    ]},
+
+  { categoria: "Ensaladas", nota: "Lechuga romana, aguacate, queso y tomate cherry.",
+    productos: [
+      { nombre: "Ensalada de pollo", precio: 135 },
+      { nombre: "Ensalada de jamón", precio: 125 },
+    ]},
+
+  { categoria: "Postres fríos",
+    productos: [
+      { nombre: "Cheesecake de arándanos", precio: 99 },
+      { nombre: "Cheesecake de Oreo", precio: 99 },
+      { nombre: "Cheesecake de fresa", precio: 99 },
+      { nombre: "Cheesecake de mango", precio: 99 },
+      { nombre: "Pie de limón", precio: 99 },
+      { nombre: "Pie de maracuyá", precio: 99 },
+      { nombre: "Pastel de chocolate", precio: 80 },
+      { nombre: "Tres leches", precio: 50 },
+    ]},
+
+  { categoria: "Galletas y panes",
+    productos: [
+      { nombre: "Chilenitas", precio: 29 },
+      { nombre: "Avena chip", precio: 39 },
+      { nombre: "Pan de zanahoria", precio: 32 },
+      { nombre: "Pan de banano", precio: 32 },
+      { nombre: "Pan de queso", precio: 40 },
+    ]},
+];
+
+const NEGOCIO = {
+  whatsapp: "50499421420",
+  whatsappVisible: "+504 9942-1420",
+  direccion: "Paseo Verde, Mall Premier, Tegucigalpa",
+  instagram: "https://instagram.com/dfranzhn",
+  facebook: "https://facebook.com/dfranzhn",
+  tiktok: "https://tiktok.com/@dfranzhn",
+};
+/* ===================== Fin de los datos ===================== */
+</script>
+
+<style>
+/* Tema único oscuro, como la carta impresa. Un solo acento: amarillo D'Franz.
+   Radios: contenedores 16-22px, opciones 14px, botones y chips en píldora. */
+:root{
+  color-scheme:dark;
+  --bg:#0f0e0c; --raise:#191813; --sheet:#1b1a16; --line:#302d26;
+  --ink:#f3efe6; --mute:#aaa398; --y:#f6c324; --y-ink:#16140f;
+  --cond:"Barlow Condensed",system-ui,sans-serif; --script:"Yellowtail",cursive;
+  --ease:cubic-bezier(.16,1,.3,1); --navh:56px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:112px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ms{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:"liga";width:1em;overflow:hidden}
+.wrap{max-width:680px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Portada ---------- */
+.hero{position:relative;background:var(--y);color:var(--y-ink);padding:22px 22px 76px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-70px;border:2px solid rgba(22,20,15,.16);border-radius:50%;box-shadow:0 0 0 26px rgba(22,20,15,.05);z-index:-1}
+.hero::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-2px;height:64px;background:var(--bg);border-radius:72% 28% 0 0/100% 70% 0 0}
+.loc{font:700 14px/1.2 var(--cond);letter-spacing:.14em;text-transform:uppercase;margin:0}
+.brand{font:400 clamp(66px,21vw,104px)/1.08 var(--script);margin:12px 0 0;letter-spacing:-.01em}
+.and{font:800 21px/1 var(--cond);letter-spacing:.34em;margin:0 0 16px 6px}
+.lead{margin:0;max-width:23ch;font-weight:600;font-size:17px;line-height:1.4}
+.proto{margin:-30px 22px 0;position:relative;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+/* ---------- Promoción ---------- */
+.promo{margin:22px 16px 0;padding:16px 18px;border:1.5px dashed var(--y);border-radius:16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.promo b{display:block;font:800 23px/1.05 var(--cond);text-transform:uppercase;color:var(--y);letter-spacing:.01em}
+.promo p{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--y);color:var(--y-ink);font:800 16px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- Las de la casa ---------- */
+.house{padding:28px 0 4px}
+.house-h{margin:0 22px;font:400 38px/1.15 var(--script);color:var(--y)}
+.house-s{margin:2px 22px 0;color:var(--mute);font-size:14.5px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,64%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 22px 10px;scroll-padding-inline:22px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+@media (min-width:600px){.rail{grid-auto-columns:minmax(196px,38%)}}
+.hcard{scroll-snap-align:start;border:0;border-radius:18px;padding:16px 16px 14px;text-align:left;min-height:168px;display:flex;flex-direction:column;background:var(--y);color:var(--y-ink);transition:transform .2s var(--ease)}
+.hcard:nth-child(even){background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--y)}
+.hcard:active{transform:scale(.98)}
+.hc-cat{font:700 13px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+.hc-nm{font:800 30px/.98 var(--cond);text-transform:uppercase;margin:10px 0 auto;letter-spacing:.005em}
+.hc-ft{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.hc-pr{font:800 22px/1 var(--cond)}
+.hc-pr small{font-size:15px;font-weight:700;opacity:.7}
+.hcard .plus{background:var(--y-ink);color:var(--y)}
+.hcard:nth-child(even) .plus{background:var(--y);color:var(--y-ink)}
+
+/* ---------- Barra de categorías ---------- */
+.nav{position:sticky;top:0;z-index:10;background:rgba(15,14,12,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin-top:20px}
+.nav-in{display:flex;align-items:center;height:var(--navh);padding:0 6px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;flex:none;color:var(--ink)}
+.icon-btn:active{background:rgba(255,255,255,.06)}
+.chips{display:flex;align-items:stretch;align-self:stretch;overflow-x:auto;scrollbar-width:none;flex:1;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:none;padding:0 12px;font:700 17px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);position:relative;min-height:44px;border-radius:0}
+.chip:last-child{margin-right:24px}
+.chip[aria-current="true"]{color:var(--y)}
+.chip[aria-current="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--y);border-radius:3px 3px 0 0}
+.searchbox{display:none;flex:1;align-items:center;gap:4px}
+.searchbox input{flex:1;min-width:0;height:42px;background:var(--raise);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;font-size:16px}
+.searchbox input::placeholder{color:#8f897f}
+.searchbox input:focus{outline:none;border-color:var(--y)}
+.nav.searching .chips,.nav.searching #openSearch{display:none}
+.nav.searching .searchbox{display:flex}
+body.searching .house,body.searching .promo{display:none}
+
+/* ---------- Menú ---------- */
+main{padding:0 16px}
+.howto{margin:16px 0 0;color:var(--mute);font-size:14px}
+.cat{padding-top:30px;scroll-margin-top:calc(var(--navh) + 6px)}
+.cat-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px;padding-bottom:8px;border-bottom:2px solid var(--y)}
+.cat h2{font:800 34px/.95 var(--cond);text-transform:uppercase;color:var(--y);margin:0;letter-spacing:.005em}
+.cols{display:grid;grid-template-columns:repeat(2,50px);font:700 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:right;margin-right:56px;padding-bottom:3px}
+.hint{color:var(--mute);font-size:14.5px;margin:10px 0 0}
+.items{padding-top:6px}
+.item{display:grid;grid-template-columns:1fr auto 44px;gap:12px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:11px 8px;text-align:left;background:none;border:0;border-radius:14px;min-height:64px;transition:background-color .15s}
+.item:active{background:rgba(246,195,36,.07)}
+@media (hover:hover){.item:hover{background:rgba(255,255,255,.03)}}
+.nm{font-weight:600;font-size:17px;line-height:1.3}
+.ds{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.tag{display:inline-block;font:700 12px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px 3px;border-radius:999px;border:1px solid var(--y);color:var(--y);margin-left:8px;vertical-align:2px;white-space:nowrap}
+.pr{display:grid;grid-template-columns:auto;text-align:right;font:700 21px/1 var(--cond);font-variant-numeric:tabular-nums}
+.pr.two{grid-template-columns:repeat(2,50px)}
+.pr.two .wide{grid-column:1/-1}
+.plus{width:44px;height:44px;border-radius:50%;background:var(--y);color:var(--y-ink);display:grid;place-items:center;position:relative;flex:none;transition:transform .2s var(--ease)}
+.item:active .plus{transform:scale(.92)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--y-ink);font:800 13px/22px Figtree,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.badge[hidden]{display:none}
+.item.out .nm{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mute)}
+.item.out .pr{color:#6f6a61}
+.item.out .plus{background:#2c2a25;color:#77726a}
+.item.out .tag{border-color:#77726a;color:#b4aea4}
+.empty{padding:48px 4px 24px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font:800 26px/1.1 var(--cond);text-transform:uppercase;margin-bottom:6px}
+.ghost{min-height:44px;background:none;border:1.5px solid var(--line);border-radius:999px;padding:0 18px;font-weight:600;margin-top:16px}
+
+/* ---------- Pie ---------- */
+footer{margin-top:56px;padding:36px 22px 20px;border-top:1px solid var(--line)}
+.f-brand{font:400 46px/1.1 var(--script);color:var(--y);margin:0}
+.f-addr{margin:4px 0 18px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
+.links a:first-child{border-color:var(--y);color:var(--y)}
+.f-note{margin:26px 0 0;font-size:12.5px;color:#8f897f}
+
+/* ---------- Barra del pedido ---------- */
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:16px 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,rgba(15,14,12,.9) 40%);transform:translateY(130%);transition:transform .4s var(--ease)}
+.cartbar.show{transform:none}
+.cartbar button{pointer-events:auto;display:flex;align-items:center;gap:12px;width:100%;max-width:648px;margin:0 auto;min-height:58px;border:0;border-radius:999px;background:var(--y);color:var(--y-ink);padding:0 10px 0 10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cartbar.bump button{animation:bump .45s var(--ease)}
+@keyframes bump{30%{transform:scale(1.035)}}
+.bag{width:40px;height:40px;border-radius:50%;background:var(--y-ink);color:var(--y);display:grid;place-items:center;position:relative;flex:none}
+.bag .badge{top:-4px;right:-6px;background:var(--ink)}
+.cb-l{font:800 19px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;flex:1;text-align:left}
+.cb-t{font:800 21px/1 var(--cond);padding-right:12px}
+
+/* ---------- Hojas ---------- */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,5,4,.62);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .3s}
+.sheet.open{opacity:1;visibility:visible;transition:opacity .25s}
+.panel{position:relative;width:100%;max-width:680px;max-height:92dvh;display:flex;flex-direction:column;background:var(--sheet);border-radius:22px 22px 0 0;transform:translateY(48px);transition:transform .4s var(--ease);box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.sheet.open .panel{transform:none}
+@media (min-width:720px){.sheet{align-items:center;padding:24px}.panel{max-width:520px;border-radius:22px;max-height:86vh}}
+.p-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:14px 12px 0 22px}
+.grab{position:absolute;left:50%;top:8px;width:40px;height:4px;border-radius:4px;background:#47433b;transform:translateX(-50%)}
+.p-body{overflow:auto;padding:0 22px 20px;overscroll-behavior:contain}
+.p-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.sh-cat{margin:10px 0 0;font:700 13px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sh-title{margin:6px 0 0;font:800 34px/.98 var(--cond);text-transform:uppercase;letter-spacing:.005em}
+.sh-desc{margin:8px 0 0;color:var(--mute);font-size:15px}
+.grp{margin:22px 0 0;border:0;padding:0;min-width:0}
+.grp-t{margin:0 0 10px;padding:0;font:700 14px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.grp-t span{letter-spacing:.04em;text-transform:none;font-family:Figtree,sans-serif;font-weight:500;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.opt{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);text-align:left;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;transition:border-color .15s,background-color .15s}
+.opt small{color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap}
+.opt[aria-pressed="true"]{border-color:var(--y);background:rgba(246,195,36,.1)}
+.opt[aria-pressed="true"] small{color:var(--y)}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;flex:none}
+.step button{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;border-radius:999px}
+.step button:active{background:rgba(255,255,255,.06)}
+.step b{min-width:22px;text-align:center;font:800 20px/1 var(--cond)}
+.cta{flex:1;min-height:54px;border-radius:999px;background:var(--y);color:var(--y-ink);border:0;font:800 19px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 18px;transition:transform .15s}
+.cta:active{transform:scale(.98)}
+
+/* Carrito */
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.line .nm{font-size:16px}
+.l-det{display:block;color:var(--mute);font-size:14px}
+.l-sum{display:block;font:700 18px/1.2 var(--cond);margin-top:4px}
+.l-sum .l-det{display:inline;font:500 13px Figtree,sans-serif}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px}
+.total span{font:700 16px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.total b{font:800 32px/1 var(--cond);color:var(--y)}
+.fld{margin-top:20px}
+.fld label,.fld .lbl{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.fld input,.fld textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#8f897f}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--y)}
+.fld input[aria-invalid="true"]{border-color:#ff9b8a}
+.opt-l{color:var(--mute);font-weight:500}
+.err{color:#ff9b8a;font-size:14px;margin:6px 0 0}
+.err:empty{display:none}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg3 .opt{justify-content:center;text-align:center;font-size:14.5px;padding:8px;line-height:1.2}
+.wa-note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
+.clear{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;padding:0 4px;background:none;border:0;color:var(--mute);font-weight:600;font-size:14.5px}
+.p-foot.stack{flex-direction:column;align-items:stretch}
+
+/* Aviso */
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--ink);color:var(--y-ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);width:max-content;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .3s var(--ease),opacity .2s,visibility 0s .3s}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s var(--ease),opacity .2s}
+.toast.has-btn{padding-right:6px}
+.toast button{min-height:36px;border:0;background:var(--y-ink);color:var(--y);border-radius:999px;padding:0 14px;font:800 15px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase}
+.toast button[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="wrap">
+    <div class="hero">
+      <p class="loc">Paseo Verde · Mall Premier</p>
+      <h1 class="brand">D'Franz</h1>
+      <p class="and">CAFÉ &amp; +</p>
+      <p class="lead">Elige desde tu mesa y envía tu pedido por WhatsApp.</p>
+    </div>
+    <p class="proto">Prototipo de menú digital · Proyecto Final Integrador UNITEC · precios de referencia</p>
+  </header>
+
+  <div class="wrap" id="promo"></div>
+
+  <section class="wrap house" id="house" aria-labelledby="houseH">
+    <h2 class="house-h" id="houseH">Las de la casa</h2>
+    <p class="house-s">Las que llevan el nombre de D'Franz.</p>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <div id="navAnchor" aria-hidden="true"></div>
+  <nav class="nav" id="nav" aria-label="Categorías del menú">
+    <div class="wrap nav-in">
+      <button type="button" class="icon-btn" id="openSearch" aria-label="Buscar en el menú"><span class="ms" aria-hidden="true">search</span></button>
+      <div class="chips" id="chips"></div>
+      <div class="searchbox" role="search">
+        <label for="q" class="sr">Buscar en el menú</label>
+        <input id="q" type="search" placeholder="Buscar: latte, crepa, mango…" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="icon-btn" id="closeSearch" aria-label="Cerrar búsqueda"><span class="ms" aria-hidden="true">close</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="menu">
+    <p class="howto">Precios en lempiras. Toca un producto para agregarlo a tu pedido.</p>
+    <div id="cats"></div>
+  </main>
+
+  <footer class="wrap">
+    <p class="f-brand">D'Franz</p>
+    <p class="f-addr" id="addr"></p>
+    <div class="links" id="links"></div>
+    <p class="f-note">Prototipo de menú digital · Proyecto Final Integrador UNITEC · precios de referencia</p>
+  </footer>
+</div>
+
+<div class="cartbar" id="cartbar">
+  <button type="button" id="openCart" tabindex="-1">
+    <span class="bag"><span class="ms" aria-hidden="true">local_mall</span><span class="badge" id="cbN">0</span></span>
+    <span class="cb-l">Ver pedido</span>
+    <span class="cb-t" id="cbT">L 0</span>
+  </button>
+</div>
+
+<div class="sheet" id="itemSheet" data-sheet>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="itTitle">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="p-top"><div id="itHead"></div><button type="button" class="icon-btn" data-close aria-label="Cerrar"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="p-body" id="itBody"></div>
+    <div class="p-foot" id="itFoot"></div>
+  </div>
+</div>
+
+<div class="sheet" id="cartSheet" data-sheet>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="p-top"><h3 class="sh-title" id="ctTitle" style="margin-top:12px">Tu pedido</h3><button type="button" class="icon-btn" data-close aria-label="Cerrar"><span class="ms" aria-hidden="true">close</span></button></div>
+    <div class="p-body" id="ctBody"></div>
+    <div class="p-foot stack" id="ctFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>Deshacer</button></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const L = n => "L " + n.toLocaleString("es-HN");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ---------- datos ---------- */
+const CATS = MENU.map(c => {
+  const cat = { ...c, id: "c-" + slug(c.categoria) };
+  cat.items = c.productos.map(p => ({ ...p, id: slug(c.categoria + " " + p.nombre), cat, sizes: Array.isArray(p.precio) }));
+  cat.sized = cat.items.some(i => i.sizes);
+  return cat;
+});
+const ITEMS = CATS.flatMap(c => c.items);
+const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const fullName = it => it.cat.prefijo ? it.cat.prefijo + " " + it.nombre : it.nombre;
+const extrasOf = it => it.cat.extras || [];
+function groupsOf(it) {
+  const g = [];
+  if (it.sizes) g.push({ n: "Tamaño", v: [["Pequeño", it.precio[0]], ["Grande", it.precio[1]]] });
+  (it.cat.opciones || []).forEach(o => g.push({ n: o.nombre, v: o.valores.map(x => [x, null]) }));
+  return g;
+}
+const hasOptions = it => groupsOf(it).length > 0 || extrasOf(it).length > 0;
+function unit(it, sel, ex) {
+  let p = it.sizes ? (sel["Tamaño"] === "Grande" ? it.precio[1] : it.precio[0]) : it.precio;
+  ex.forEach(n => { const e = extrasOf(it).find(x => x.nombre === n); if (e) p += e.precio; });
+  return p;
+}
+const shortPrice = it => it.sizes ? `${L(it.precio[0])} <small>/ ${it.precio[1]}</small>` : L(it.precio);
+
+/* ---------- pedido (guardado en el teléfono) ---------- */
+const KEY = "dfranz-pedido-v1";
+let cart = [], who = { nombre: "", tipo: "Para llevar", nota: "" };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+  if (Array.isArray(s.cart)) cart = s.cart;
+  if (s.who) who = { ...who, ...s.who };
+} catch (e) {}
+cart = cart.filter(l => l && BY[l.id] && !BY[l.id].agotado && l.qty > 0 && l.sel && Array.isArray(l.ex));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ cart, who })); } catch (e) {} };
+const lineKey = (id, sel, ex) => id + "|" + Object.entries(sel).map(([k, v]) => k + "=" + v).join(";") + "|" + [...ex].sort().join(",");
+const lineTotal = l => unit(BY[l.id], l.sel, l.ex) * l.qty;
+const totals = () => cart.reduce((a, l) => ({ n: a.n + l.qty, t: a.t + lineTotal(l) }), { n: 0, t: 0 });
+const countOf = id => cart.filter(l => l.id === id).reduce((a, l) => a + l.qty, 0);
+function add(it, sel = {}, ex = [], qty = 1) {
+  const k = lineKey(it.id, sel, ex);
+  const f = cart.find(l => l.k === k);
+  if (f) f.qty += qty; else cart.push({ k, id: it.id, sel, ex: [...ex], qty });
+  save(); refresh(true);
+}
+
+/* ---------- portada: promo y "de la casa" ---------- */
+function renderPromo() {
+  const box = $("#promo");
+  if (!PROMO || !PROMO.titulo) { box.innerHTML = ""; return; }
+  const it = PROMO.producto ? ITEMS.find(i => norm(i.nombre) === norm(PROMO.producto) || norm(fullName(i)) === norm(PROMO.producto)) : null;
+  box.innerHTML = `<aside class="promo" aria-label="Promoción"><div><b>${esc(PROMO.titulo)}</b>${PROMO.texto ? `<p>${esc(PROMO.texto)}</p>` : ""}</div>${it && !it.agotado ? `<button type="button" class="pill" data-item="${it.id}">Pedir</button>` : ""}</aside>`;
+}
+function renderHouse() {
+  const list = ITEMS.filter(i => i.casa && !i.agotado);
+  $("#house").hidden = !list.length;
+  $("#rail").innerHTML = list.map(it => `
+    <button type="button" class="hcard" data-item="${it.id}">
+      <span class="hc-cat">${esc(it.cat.categoria)}</span>
+      <span class="hc-nm">${esc(fullName(it))}</span>
+      <span class="hc-ft"><span class="hc-pr">${shortPrice(it)}</span><span class="plus" aria-hidden="true"><span class="ms">add</span><span class="badge" data-b="${it.id}" hidden></span></span></span>
+    </button>`).join("");
+}
+
+/* ---------- categorías y productos ---------- */
+function renderChips() {
+  $("#chips").innerHTML = CATS.map(c => `<button type="button" class="chip" data-go="${c.id}">${esc(c.categoria)}</button>`).join("");
+}
+function priceCells(it) {
+  if (it.sizes) return `<span><span class="sr">pequeño </span>${it.precio[0]}</span><span><span class="sr">, grande </span>${it.precio[1]}</span>`;
+  return `<span${it.cat.sized ? ' class="wide"' : ""}>${it.precio}</span>`;
+}
+function itemHTML(it) {
+  const out = !!it.agotado;
+  return `<button type="button" class="item${out ? " out" : ""}" data-item="${it.id}"${out ? ' aria-disabled="true"' : ""}>
+    <span class="t"><span class="nm">${esc(it.nombre)}</span>${it.temporada ? '<span class="tag">De temporada</span>' : ""}${out ? '<span class="tag">Agotado</span>' : ""}${it.descripcion ? `<span class="ds">${esc(it.descripcion)}</span>` : ""}</span>
+    <span class="pr${it.cat.sized ? " two" : ""}"><span class="sr">Lempiras </span>${priceCells(it)}</span>
+    <span class="plus" aria-hidden="true"><span class="ms">${out ? "remove" : "add"}</span><span class="badge" data-b="${it.id}" hidden></span></span>
+  </button>`;
+}
+function renderMenu(q = "") {
+  const nq = norm(q.trim());
+  let html = "";
+  for (const c of CATS) {
+    const its = nq ? c.items.filter(i => norm([i.nombre, i.descripcion || "", c.categoria, c.prefijo || "", c.nota || ""].join(" ")).includes(nq)) : c.items;
+    if (!its.length) continue;
+    html += `<section class="cat" id="${c.id}" aria-labelledby="${c.id}-h">
+      <div class="cat-head"><h2 id="${c.id}-h">${esc(c.categoria)}</h2>${c.sized ? '<div class="cols" aria-hidden="true"><span>Peq.</span><span>Gde.</span></div>' : ""}</div>
+      ${c.nota ? `<p class="hint">${esc(c.nota)}</p>` : ""}
+      <div class="items">${its.map(itemHTML).join("")}</div></section>`;
+  }
+  $("#cats").innerHTML = html || `<div class="empty"><b>Nada con “${esc(q.trim())}”</b>Prueba con otra palabra, por ejemplo “café” o “crepa”.<br><button type="button" class="ghost" id="clearSearch">Ver todo el menú</button></div>`;
+  refreshBadges();
+  observe();
+}
+
+/* ---------- barra del pedido e indicadores ---------- */
+function refreshBadges() {
+  document.querySelectorAll("[data-b]").forEach(b => {
+    const n = countOf(b.dataset.b);
+    b.hidden = !n; b.textContent = n;
+  });
+}
+let bumpT;
+function refresh(bump) {
+  const { n, t } = totals();
+  const bar = $("#cartbar");
+  bar.classList.toggle("show", n > 0);
+  $("#openCart").tabIndex = n > 0 ? 0 : -1;
+  $("#openCart").setAttribute("aria-label", `Ver pedido: ${n} ${n === 1 ? "producto" : "productos"}, total ${L(t)}`);
+  $("#cbN").textContent = n;
+  $("#cbT").textContent = L(t);
+  refreshBadges();
+  if (bump && n) { bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); clearTimeout(bumpT); bumpT = setTimeout(() => bar.classList.remove("bump"), 500); }
+}
+
+/* ---------- aviso ---------- */
+let toastT, toastUndo = null;
+function toast(msg, undo) {
+  $("#toastMsg").textContent = msg;
+  toastUndo = undo || null;
+  $("#toastBtn").hidden = !undo;
+  $("#toast").classList.toggle("has-btn", !!undo);
+  $("#toast").classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => $("#toast").classList.remove("show"), undo ? 5000 : 2200);
+}
+$("#toastBtn").addEventListener("click", () => { if (toastUndo) toastUndo(); toastUndo = null; $("#toast").classList.remove("show"); });
+
+/* ---------- hojas (abrir / cerrar) ---------- */
+let openSheetEl = null, returnFocus = null;
+function openSheet(el) {
+  returnFocus = document.activeElement;
+  openSheetEl = el;
+  el.classList.add("open");
+  $("#app").inert = true; $("#cartbar").inert = true;
+  document.documentElement.style.overflow = "hidden";
+  setTimeout(() => (el.querySelector("[data-autofocus]") || el.querySelector("[data-close]")).focus({ preventScroll: true }), 30);
+}
+function closeSheet() {
+  if (!openSheetEl) return;
+  openSheetEl.classList.remove("open");
+  openSheetEl = null;
+  $("#app").inert = false; $("#cartbar").inert = false;
+  document.documentElement.style.overflow = "";
+  if (returnFocus && document.contains(returnFocus) && returnFocus.tabIndex >= 0) returnFocus.focus({ preventScroll: true });
+}
+document.querySelectorAll("[data-sheet]").forEach(s => {
+  s.addEventListener("click", e => { if (e.target === s || e.target.closest("[data-close]")) closeSheet(); });
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (openSheetEl) closeSheet();
+  else if ($("#nav").classList.contains("searching")) closeSearch();
+});
+
+/* ---------- hoja de producto ---------- */
+let cur = null;
+function openItem(it) {
+  if (it.agotado) { toast(`${fullName(it)} está agotado por ahora`); return; }
+  if (!hasOptions(it)) { add(it); toast(`Agregado: ${fullName(it)}`); return; }
+  const g = groupsOf(it);
+  cur = { it, sel: Object.fromEntries(g.map(x => [x.n, x.v[0][0]])), ex: new Set(), qty: 1 };
+  $("#itHead").innerHTML = `<p class="sh-cat">${esc(it.cat.categoria)}</p><h3 class="sh-title" id="itTitle">${esc(fullName(it))}</h3>`;
+  $("#itBody").innerHTML = `${it.descripcion ? `<p class="sh-desc">${esc(it.descripcion)}</p>` : ""}
+    ${g.map(gr => `<fieldset class="grp"><legend class="grp-t">${esc(gr.n)}</legend><div class="seg">${gr.v.map(([lab, pr]) =>
+      `<button type="button" class="opt" data-g="${esc(gr.n)}" data-v="${esc(lab)}" aria-pressed="${cur.sel[gr.n] === lab}"><span>${esc(lab)}</span>${pr != null ? `<small>${L(pr)}</small>` : ""}</button>`).join("")}</div></fieldset>`).join("")}
+    ${extrasOf(it).length ? `<fieldset class="grp"><legend class="grp-t">Extras <span>(opcionales)</span></legend><div class="seg">${extrasOf(it).map(x =>
+      `<button type="button" class="opt" data-x="${esc(x.nombre)}" aria-pressed="false"><span>${esc(x.nombre)}</span><small>+ ${L(x.precio)}</small></button>`).join("")}</div></fieldset>` : ""}`;
+  $("#itFoot").innerHTML = `<div class="step"><button type="button" data-q="-1" aria-label="Quitar uno"><span class="ms" aria-hidden="true">remove</span></button><b id="itQty" aria-live="polite">1</b><button type="button" data-q="1" aria-label="Agregar uno"><span class="ms" aria-hidden="true">add</span></button></div>
+    <button type="button" class="cta" id="itAdd" data-autofocus>Agregar · <span id="itPrice"></span></button>`;
+  updateItemFoot();
+  openSheet($("#itemSheet"));
+}
+function updateItemFoot() {
+  const { it, sel, ex, qty } = cur;
+  $("#itQty").textContent = qty;
+  $("#itPrice").textContent = L(unit(it, sel, [...ex]) * qty);
+}
+$("#itemSheet").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !cur) return;
+  if (b.dataset.g) {
+    cur.sel[b.dataset.g] = b.dataset.v;
+    b.parentElement.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o === b));
+  } else if (b.dataset.x) {
+    const n = b.dataset.x;
+    cur.ex.has(n) ? cur.ex.delete(n) : cur.ex.add(n);
+    b.setAttribute("aria-pressed", cur.ex.has(n));
+  } else if (b.dataset.q) {
+    cur.qty = Math.min(20, Math.max(1, cur.qty + Number(b.dataset.q)));
+  } else if (b.id === "itAdd") {
+    const { it, sel, ex, qty } = cur;
+    add(it, { ...sel }, [...ex], qty);
+    closeSheet();
+    toast(`Agregado: ${qty > 1 ? qty + " x " : ""}${fullName(it)}`);
+    cur = null; return;
+  } else return;
+  updateItemFoot();
+});
+
+/* ---------- hoja del pedido ---------- */
+const TIPOS = ["Para llevar", "Comer aquí", "Recoger más tarde"];
+const details = l => [...Object.values(l.sel), ...l.ex.map(x => "+ " + x)].join(", ");
+function drawLines() {
+  const { t } = totals();
+  return cart.map((l, i) => {
+    const it = BY[l.id], d = details(l);
+    return `<div class="line"><div><span class="nm">${esc(fullName(it))}</span>${d ? `<span class="l-det">${esc(d)}</span>` : ""}<span class="l-sum">${L(lineTotal(l))}${l.qty > 1 ? ` <span class="l-det">(${L(unit(it, l.sel, l.ex))} c/u)</span>` : ""}</span></div>
+      <div class="step"><button type="button" data-l="${i}" data-d="-1" aria-label="${l.qty === 1 ? "Quitar" : "Uno menos de"} ${esc(fullName(it))}"><span class="ms" aria-hidden="true">${l.qty === 1 ? "delete" : "remove"}</span></button><b>${l.qty}</b><button type="button" data-l="${i}" data-d="1" aria-label="Uno más de ${esc(fullName(it))}"><span class="ms" aria-hidden="true">add</span></button></div></div>`;
+  }).join("") + `<div class="total"><span>Total</span><b>${L(t)}</b></div>`;
+}
+function drawCart() {
+  if (!cart.length) {
+    $("#ctBody").innerHTML = `<div class="empty" style="padding-top:24px"><b>Todavía está vacío</b>Toca cualquier producto del menú para agregarlo aquí.</div>`;
+    $("#ctFoot").innerHTML = `<button type="button" class="cta" data-close data-autofocus>Ver el menú</button>`;
+    return;
+  }
+  $("#ctBody").innerHTML = `<div id="ctLines">${drawLines()}</div>
+    <div class="fld"><label for="nm">Tu nombre</label><input id="nm" autocomplete="given-name" placeholder="Para llamarte cuando esté listo" value="${esc(who.nombre)}" aria-describedby="nmErr"><p class="err" id="nmErr"></p></div>
+    <div class="fld" role="group" aria-labelledby="tpL"><span class="lbl" id="tpL">Tipo de pedido</span><div class="seg3">${TIPOS.map(o => `<button type="button" class="opt" data-t="${o}" aria-pressed="${who.tipo === o}">${o}</button>`).join("")}</div></div>
+    <div class="fld"><label for="nt">Nota para el barista <span class="opt-l">(opcional)</span></label><textarea id="nt" rows="2" placeholder="Ej. sin azúcar, leche deslactosada, mesa 4">${esc(who.nota)}</textarea></div>
+    <p class="wa-note">Se abre WhatsApp con tu pedido escrito, listo para enviar al ${esc(NEGOCIO.whatsappVisible)}.</p>
+    <button type="button" class="clear" id="clearCart"><span class="ms" aria-hidden="true">delete</span>Vaciar pedido</button>`;
+  $("#ctFoot").innerHTML = `<a class="cta" id="send" href="#" target="_blank" rel="noopener">Pedir por WhatsApp · <span id="ctTotal">${L(totals().t)}</span></a>`;
+}
+function waText() {
+  const { t } = totals();
+  const lines = cart.map(l => {
+    const it = BY[l.id];
+    const det = [...Object.values(l.sel), ...l.ex.map(x => "extra " + x.toLowerCase())];
+    return `• ${l.qty} x ${fullName(it)}${det.length ? " (" + det.join(", ") + ")" : ""}: ${L(lineTotal(l))}`;
+  });
+  return [
+    "Hola D'Franz, quiero hacer este pedido:", "",
+    ...lines, "",
+    `*Total: ${L(t)}*`,
+    `Nombre: ${who.nombre.trim()}`,
+    `Tipo de pedido: ${who.tipo}`,
+    ...(who.nota.trim() ? [`Nota: ${who.nota.trim()}`] : []),
+  ].join("\n");
+}
+const waURL = () => `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(waText())}`;
+window.__dfranz = { waText, waURL }; /* solo para pruebas */
+
+$("#cartSheet").addEventListener("click", e => {
+  const b = e.target.closest("button, a"); if (!b) return;
+  if (b.dataset.l) {
+    const i = +b.dataset.l, d = +b.dataset.d, l = cart[i];
+    l.qty += d;
+    const removed = l.qty < 1;
+    if (removed) cart.splice(i, 1);
+    save(); refresh();
+    if (!cart.length) { drawCart(); $("#ctFoot .cta").focus(); return; }
+    $("#ctLines").innerHTML = drawLines();
+    $("#ctTotal").textContent = L(totals().t);
+    const again = removed ? $("#ctLines button") : $(`#ctLines [data-l="${i}"][data-d="${d}"]`);
+    if (again) again.focus();
+  } else if (b.dataset.t) {
+    who.tipo = b.dataset.t; save();
+    b.parentElement.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o === b));
+  } else if (b.id === "clearCart") {
+    const prev = cart.slice();
+    cart = []; save(); refresh(); closeSheet();
+    toast("Pedido vaciado", () => { cart = prev; save(); refresh(); });
+  } else if (b.id === "send") {
+    if (!who.nombre.trim()) {
+      e.preventDefault();
+      const nm = $("#nm");
+      nm.setAttribute("aria-invalid", "true");
+      $("#nmErr").textContent = "Escribe tu nombre para que te llamen cuando esté listo.";
+      nm.focus();
+      return;
+    }
+    b.href = waURL();
+  }
+});
+$("#cartSheet").addEventListener("input", e => {
+  if (e.target.id === "nm") {
+    who.nombre = e.target.value;
+    if (who.nombre.trim()) { e.target.removeAttribute("aria-invalid"); $("#nmErr").textContent = ""; }
+  }
+  if (e.target.id === "nt") who.nota = e.target.value;
+  save();
+});
+$("#openCart").addEventListener("click", () => { drawCart(); openSheet($("#cartSheet")); });
+
+/* ---------- clics en productos y categorías ---------- */
+let lockSpy = 0;
+document.addEventListener("click", e => {
+  const it = e.target.closest("[data-item]");
+  if (it && !openSheetEl) { openItem(BY[it.dataset.item]); return; }
+  const go = e.target.closest("[data-go]");
+  if (go) {
+    const sec = document.getElementById(go.dataset.go); if (!sec) return;
+    setCurrent(go.dataset.go);
+    lockSpy = Date.now() + 900;
+    const y = sec.getBoundingClientRect().top + scrollY - $("#nav").offsetHeight + 1;
+    scrollTo({ top: y, behavior: reduce.matches ? "auto" : "smooth" });
+    return;
+  }
+  if (e.target.closest("#clearSearch")) closeSearch();
+});
+
+/* ---------- categoría activa al desplazarse ---------- */
+let current = null;
+function setCurrent(id) {
+  if (id === current) return;
+  current = id;
+  const chips = $("#chips");
+  chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-current", c.dataset.go === id ? "true" : "false"));
+  const c = chips.querySelector(`[data-go="${id}"]`);
+  if (c) chips.scrollTo({ left: c.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft - 4, behavior: reduce.matches ? "auto" : "smooth" });
+}
+const visible = new Set();
+let spy;
+function observe() {
+  if (spy) spy.disconnect();
+  visible.clear();
+  const top = $("#nav").offsetHeight + 8;
+  spy = new IntersectionObserver(entries => {
+    entries.forEach(en => en.isIntersecting ? visible.add(en.target.id) : visible.delete(en.target.id));
+    if (Date.now() < lockSpy) return;
+    const first = CATS.find(c => visible.has(c.id));
+    if (first) setCurrent(first.id);
+  }, { rootMargin: `-${top}px 0px -62% 0px` });
+  document.querySelectorAll("#cats .cat").forEach(s => spy.observe(s));
+}
+
+/* ---------- buscador ---------- */
+const navTop = () => $("#navAnchor").getBoundingClientRect().top + scrollY + 20;
+function openSearch() {
+  const y = navTop();
+  $("#nav").classList.add("searching");
+  document.body.classList.add("searching");
+  if (scrollY < y) scrollTo({ top: y, behavior: "auto" });
+  $("#q").focus();
+}
+function closeSearch() {
+  $("#q").value = "";
+  $("#nav").classList.remove("searching");
+  document.body.classList.remove("searching");
+  renderMenu();
+  $("#openSearch").focus();
+}
+$("#openSearch").addEventListener("click", openSearch);
+$("#closeSearch").addEventListener("click", closeSearch);
+$("#q").addEventListener("input", e => {
+  renderMenu(e.target.value);
+  scrollTo({ top: navTop(), behavior: "auto" });
+});
+
+/* ---------- pie ---------- */
+$("#addr").textContent = NEGOCIO.direccion;
+$("#links").innerHTML = [
+  [`https://wa.me/${NEGOCIO.whatsapp}`, `WhatsApp ${NEGOCIO.whatsappVisible}`],
+  [NEGOCIO.instagram, "Instagram"], [NEGOCIO.facebook, "Facebook"], [NEGOCIO.tiktok, "TikTok"],
+].map(([h, t]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+
+/* ---------- inicio ---------- */
+renderPromo(); renderHouse(); renderChips(); renderMenu(); refresh();
+setCurrent(CATS[0].id);
+})();
+</script>
+</body>
+</html>
